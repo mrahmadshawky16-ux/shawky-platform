@@ -1,5 +1,5 @@
-const C="shawky-v5";
-const FILES=["./","index.html","q1.js","q2.js","q3.js","manifest.webmanifest"];
+const C="shawky-v6";
+const FILES=["./","index.html","q1.js","q2.js","q3.js","manifest.webmanifest","photo.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
