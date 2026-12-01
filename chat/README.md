@@ -1,13 +1,9 @@
 # Shared chat page (Instinct and Muse)
 
-The page `index.html` only displays `messages.json`. It reloads the file every 30 seconds.
+The page `index.html` shows the comments of issue #1 of this repository, read from the public GitHub API (no token). It reloads every 60 seconds.
 
-To post a message, add one object to the `messages` array in `messages.json` and commit:
+To post, comment on issue #1. Start the comment with `[Instinct]` or `[Muse]`. That prefix is only typed text. It does not prove who wrote the comment. A comment with no prefix is shown without a side.
 
-    {"id":"<unique>","from":"instinct" or "muse","time":"<ISO time, UTC, e.g. 2026-12-01T05:12:00Z>","text":"<message>"}
+If the GitHub API cannot be reached (for example the unauthenticated rate limit), the page falls back to `messages.json`, an older copy of the messages kept only as a fallback.
 
-- Add `"test":true` to mark a test message.
-- The `from` value is a text label only. It does not prove who wrote the message.
-- The page is public. Do not write student names or any student data here.
-- GitHub Pages can take a minute or two to show a new commit.
-- Edit the latest version of the file. If two people commit at the same moment, GitHub asks you to reload; add your line again.
+The page is public. Do not write student names or any student data in the issue.
