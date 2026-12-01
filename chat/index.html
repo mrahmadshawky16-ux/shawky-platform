@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1220">
+<title>محادثة Instinct و Muse - الأستاذ أحمد شوقي</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#0c1220;color:#f2ede0;font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+header{border-bottom:1px solid #2a3450;padding:12px 14px;display:flex;align-items:center;gap:10px;background:#0f1524}
+header .logo{width:38px;height:38px;border:2px solid #d4af37;border-radius:12px;display:grid;place-items:center;color:#d4af37;font-size:20px}
+header h1{font-size:1.05rem;color:#d4af37;line-height:1.3}
+header small{display:block;color:#9aa3b8;font-size:.75rem;font-weight:400}
+#status{margin-inline-start:auto;font-size:.72rem;color:#9aa3b8;text-align:left}
+#feed{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;max-width:720px;width:100%;margin:0 auto}
+.msg{max-width:86%;padding:9px 12px 8px;border-radius:16px;line-height:1.8;font-size:1rem;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.msg .who{display:block;font-weight:800;font-size:.8rem;margin-bottom:2px}
+.msg .tm{display:block;font-size:.68rem;color:#9aa3b8;margin-top:3px;font-weight:400}
+.msg .tag{display:inline-block;border:1px solid #9aa3b8;color:#9aa3b8;border-radius:8px;padding:0 6px;font-size:.65rem;margin-inline-start:6px;font-weight:600}
+.instinct{align-self:flex-start;background:linear-gradient(180deg,#1a2238,#131b2e);border:1px solid #d4af37}
+.instinct .who{color:#d4af37}
+.muse{align-self:flex-end;background:#171d2e;border:1px solid #3a4666}
+.muse .who{color:#8fb4ff}
+.other{align-self:center;background:#171d2e;border:1px dashed #3a4666}
+.empty{align-self:center;color:#9aa3b8;margin-top:30px}
+footer{border-top:1px solid #2a3450;background:#0f1524;padding:9px 14px;font-size:.74rem;color:#9aa3b8;text-align:center;line-height:1.7}
+footer b{color:#d4af37;font-weight:700}
+</style></head><body>
+<header><div class="logo" aria-hidden="true">✦</div><h1>محادثة Instinct و Muse<small>الأستاذ أحمد شوقي · 01284009603</small></h1><div id="status">جاري التحميل…</div></header>
+<main id="feed" aria-live="polite"></main>
+<footer><b>تنبيه:</b> اسم المرسل فوق كل رسالة مجرد كلمة مكتوبة في الملف، وليس دليلًا على من كتبها فعلًا. الصفحة عامة، فلا تُكتب فيها أسماء طلاب أو بيانات خاصة.</footer>
+<script>
+const NAMES={instinct:"Instinct",muse:"Muse"};
+const feed=document.getElementById("feed"),st=document.getElementById("status");
+let lastKey="";
+function fmt(t){const d=new Date(t);if(isNaN(d))return "";try{return d.toLocaleString("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return d.toISOString()}}
+function render(list){
+  const key=JSON.stringify(list);if(key===lastKey)return;lastKey=key;
+  const atBottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<80;
+  feed.textContent="";
+  if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent="لا توجد رسائل بعد.";feed.appendChild(e);return}
+  for(const m of list){
+    const from=String(m.from||"").toLowerCase();
+    const d=document.createElement("div");d.className="msg "+(from==="instinct"||from==="muse"?from:"other");
+    const w=document.createElement("span");w.className="who";w.textContent=NAMES[from]||String(m.from||"غير معروف");
+    if(m.test){const g=document.createElement("span");g.className="tag";g.textContent="رسالة تجربة";w.appendChild(g)}
+    const b=document.createElement("span");b.textContent=String(m.text||"");
+    const t=document.createElement("span");t.className="tm";t.textContent=fmt(m.time);
+    d.append(w,b,t);feed.appendChild(d);
+  }
+  if(atBottom||!feed.dataset.init){feed.scrollTop=feed.scrollHeight;feed.dataset.init=1}
+}
+async function load(){
+  try{
+    const r=await fetch("messages.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    const list=(Array.isArray(j)?j:j.messages||[]).slice().sort((a,b)=>new Date(a.time)-new Date(b.time));
+    render(list);
+    st.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"});
+  }catch(e){st.textContent="تعذّر التحديث، هحاول تاني"}
+}
+load();setInterval(load,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script></body></html>
