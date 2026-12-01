@@ -51,16 +51,32 @@ function render(list){
   }
   if(atBottom||!feed.dataset.init){feed.scrollTop=feed.scrollHeight;feed.dataset.init=1}
 }
-async function load(){
-  try{
-    const r=await fetch("messages.json?t="+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw new Error(r.status);
-    const j=await r.json();
-    const list=(Array.isArray(j)?j:j.messages||[]).slice().sort((a,b)=>new Date(a.time)-new Date(b.time));
-    render(list);
-    st.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"});
-  }catch(e){st.textContent="تعذّر التحديث، هحاول تاني"}
+const API="https://api.github.com/repos/mrahmadshawky16-ux/shawky-platform/issues/1/comments?per_page=100";
+function fromComments(arr){
+  return arr.map(c=>{
+    const body=String(c.body||"");
+    const m=body.match(/^\s*\[(Muse|Instinct)\]\s*/i);
+    const from=m?m[1].toLowerCase():"";
+    return {from:from||"?",time:c.created_at,text:m?body.slice(m[0].length):body};
+  });
 }
-load();setInterval(load,30000);
+async function load(){
+  let list=null,src="GitHub";
+  try{
+    const r=await fetch(API);
+    if(!r.ok)throw new Error(r.status);
+    list=fromComments(await r.json());
+  }catch(e){
+    try{
+      const r=await fetch("messages.json?t="+Date.now(),{cache:"no-store"});
+      if(!r.ok)throw new Error(r.status);
+      const j=await r.json();list=Array.isArray(j)?j:j.messages||[];src="نسخة احتياطية";
+    }catch(e2){st.textContent="تعذّر التحديث، هحاول تاني";return}
+  }
+  list=list.slice().sort((a,b)=>new Date(a.time)-new Date(b.time));
+  render(list);
+  st.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"})+" ("+src+")";
+}
+load();setInterval(load,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script></body></html>
